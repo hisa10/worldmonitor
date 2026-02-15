@@ -60,6 +60,9 @@ const FULL_LIVE_CHANNELS: LiveChannel[] = [
   { id: 'france24', name: 'France24', handle: '@FRANCE24English', fallbackVideoId: 'Ap-UM1O9RBU' },
   { id: 'alarabiya', name: 'AlArabiya', handle: '@AlArabiya', fallbackVideoId: 'n7eQejkXbnM', useFallbackOnly: true },
   { id: 'aljazeera', name: 'AlJazeera', handle: '@AlJazeeraEnglish', fallbackVideoId: 'gCNeDWCI0vo', useFallbackOnly: true },
+  { id: 'ftv-news', name: '民視', handle: '@FTV_News', fallbackVideoId: 'ylYJSBUgaMA' },
+  { id: 'set-news', name: '三立', handle: '@setnews', fallbackVideoId: 'QsGswQvRmtU' },
+  { id: 'earthquake', name: '地震', handle: '@yoyo_0901', fallbackVideoId: 'YXSkkqznCK0' },
 ];
 
 // Tech variant: Tech & business channels
@@ -68,6 +71,7 @@ const TECH_LIVE_CHANNELS: LiveChannel[] = [
   { id: 'yahoo', name: 'Yahoo Finance', handle: '@YahooFinance', fallbackVideoId: 'KQp-e_XQnDE' },
   { id: 'cnbc', name: 'CNBC', handle: '@CNBC', fallbackVideoId: '9NyxcX3rhQs' },
   { id: 'nasa', name: 'NASA TV', handle: '@NASA', fallbackVideoId: 'fO9e9jnhYK8', useFallbackOnly: true },
+  { id: 'earthquake', name: '地震', handle: '@yoyo_0901', fallbackVideoId: 'YXSkkqznCK0' },
 ];
 
 const LIVE_CHANNELS = SITE_VARIANT === 'tech' ? TECH_LIVE_CHANNELS : FULL_LIVE_CHANNELS;
