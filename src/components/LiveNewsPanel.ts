@@ -73,6 +73,7 @@ const TECH_LIVE_CHANNELS: LiveChannel[] = [
 const LIVE_CHANNELS = SITE_VARIANT === 'tech' ? TECH_LIVE_CHANNELS : FULL_LIVE_CHANNELS;
 
 export class LiveNewsPanel extends Panel {
+  private static readonly DEFAULT_IDLE_PAUSE_MS = 5 * 60 * 1000; // 5 minutes
   private static apiPromise: Promise<void> | null = null;
   private activeChannel: LiveChannel = LIVE_CHANNELS[0]!;
   private channelSwitcher: HTMLElement | null = null;
@@ -82,7 +83,7 @@ export class LiveNewsPanel extends Panel {
   private muteBtn: HTMLButtonElement | null = null;
   private liveBtn: HTMLButtonElement | null = null;
   private idleTimeout: ReturnType<typeof setTimeout> | null = null;
-  private readonly IDLE_PAUSE_MS = 5 * 60 * 1000; // 5 minutes
+  private readonly idlePauseMs: number | null;
   private boundVisibilityHandler!: () => void;
   private boundIdleResetHandler!: () => void;
 
@@ -106,6 +107,7 @@ export class LiveNewsPanel extends Panel {
   constructor() {
     super({ id: 'live-news', title: 'Live News', showCount: false, trackActivity: false });
     this.youtubeOrigin = LiveNewsPanel.resolveYouTubeOrigin();
+    this.idlePauseMs = LiveNewsPanel.resolveIdlePauseMs();
     this.playerElementId = `live-news-player-${Date.now()}`;
     this.element.classList.add('panel-wide');
     this.createLiveButton();
@@ -161,6 +163,21 @@ export class LiveNewsPanel extends Panel {
     return fallbackOrigin;
   }
 
+  private static resolveIdlePauseMs(): number | null {
+    const rawValue = import.meta.env.VITE_LIVE_NEWS_IDLE_PAUSE_MS;
+    if (rawValue === undefined || rawValue === '') {
+      return LiveNewsPanel.DEFAULT_IDLE_PAUSE_MS;
+    }
+
+    const parsed = Number(rawValue);
+    if (!Number.isFinite(parsed)) {
+      return LiveNewsPanel.DEFAULT_IDLE_PAUSE_MS;
+    }
+
+    if (parsed <= 0) return null; // Disable idle pause when 0 or negative
+    return Math.max(1000, Math.floor(parsed));
+  }
+
   private setupIdleDetection(): void {
     // Suspend idle timer when hidden, resume when visible
     this.boundVisibilityHandler = () => {
@@ -174,10 +191,11 @@ export class LiveNewsPanel extends Panel {
     };
     document.addEventListener('visibilitychange', this.boundVisibilityHandler);
 
-    // Track user activity to detect idle (pauses after 5 min inactivity)
+    // Track user activity to detect idle (can be disabled via env)
     this.boundIdleResetHandler = () => {
+      if (this.idlePauseMs === null) return;
       if (this.idleTimeout) clearTimeout(this.idleTimeout);
-      this.idleTimeout = setTimeout(() => this.pauseForIdle(), this.IDLE_PAUSE_MS);
+      this.idleTimeout = setTimeout(() => this.pauseForIdle(), this.idlePauseMs);
     };
 
     ['mousedown', 'keydown', 'scroll', 'touchstart'].forEach(event => {
